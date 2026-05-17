@@ -1,138 +1,183 @@
-# Persistent AI Chatbot with Google Generative AI, LangChain, and redis
+# 🧠 NexusAI 2.0: Goal-Based Agentic Chatbot Platform
 
-This repository provides a memory-powered conversational AI chatbot built with **LangChain**, **Google Generative AI**, and **Gradio**, integrated with **PostgreSQL** for persistent storage of conversation history. This project demonstrates how to create a chatbot that remembers user interactions, enhancing user experience by maintaining context across multiple conversations.
+An enterprise-grade, autonomous, goal-oriented chatbot platform. Powered by **LangGraph**, **FastAPI (SQLite Edition)**, and a modern **React + Tailwind CSS** dashboard. This platform remembers user interactions, generates structured execution strategies, tracks real-time costs, and supports dynamic document intelligence (RAG).
 
-## Features
+---
 
-- **Memory-Powered Conversations**: The chatbot recalls past user interactions, enabling more context-aware responses.
-- **Persistent Storage**: Uses PostgreSQL to store and retrieve conversation history, making the chatbot robust and scalable.
-- **Interactive Gradio Interface**: A user-friendly interface for seamless interaction with the chatbot.
-- **Google Generative AI Integration**: Leverages Google’s state-of-the-art Generative AI for high-quality responses.
+> [!NOTE]
+> **Architectural Evolution**: This repository was migrated from its original PostgreSQL and Gradio-based model to a lightweight, zero-configuration **SQLite & LangGraph** architecture. This provides instant out-of-the-box local execution while introducing advanced agentic multi-node reasoning, vector-backed RAG, and an executive dashboard.
 
-## Prerequisites
+---
 
-- **Python 3.10+**
-- **PostgreSQL** installed and configured
-- **Google Generative AI API Key**
+## 🚀 Key Features
 
-## Installation
+*   **🧠 Goal-Based Agentic Planning**: Guided by a strict, state-of-the-art system prompt, the agent translates broad user intentions (e.g., *"I want to learn data science in 6 months"*) into concrete **Milestones**, **Immediate Action Steps**, **Blocker Analysis**, and **Clear Next Actions**.
+*   **🔍 Multi-Node Agent Reasoning (LangGraph)**: In *Research Mode*, the conversation is routed through an advanced LangGraph state machine:
+    $$\text{Retrieve} \longrightarrow \text{Generate} \longrightarrow \text{Verify (Self-Critique)} \longrightarrow \text{Refine}$$
+    This guarantees verified responses, minimizing hallucinations.
+*   **💾 Zero-Configuration Local Persistence**: All user accounts, multi-conversation histories, and agent state checkpoints are persisted in a lightweight, file-based SQLite database (`chatdb.sqlite`) via SQLAlchemy and `aiosqlite`.
+*   **📄 Dynamic Document RAG (FAISS & OpenAI)**: Upload PDFs dynamically via the dashboard to parse, chunk (Recursive Character Splitter), embed (OpenAI Embeddings), and store them in a local **FAISS Vector Database** for instant context-augmented searches.
+*   **📊 Cost & Observability Dashboard**: Tracks input/output token usage in real-time via `tiktoken`, displays exact USD transaction costs, and supports comprehensive tracing with **LangSmith Observability**.
+*   **💻 Premium Glassmorphism UI**: A gorgeous, fully responsive React + Tailwind CSS dashboard with conversation sidebar, RAG upload center, real-time stats tracker, and smooth streaming responses.
 
-1. **Clone the repository**:
+---
+
+## 🛠️ Tech Stack
+
+| Backend | Frontend | Data & Observability |
+| :--- | :--- | :--- |
+| **FastAPI** (Python 3.10+) | **React 18** (Vite) | **SQLite** & SQLAlchemy |
+| **LangGraph** (Agentic State) | **Tailwind CSS** (Vite Plugin) | **FAISS Vector Store** |
+| **LangChain Core** & OpenAI | Lucide Icons & Custom Styles | **LangSmith** & Tiktoken |
+
+---
+
+## 📂 Project Architecture
+
+```plaintext
+Goal_based_Chatbot/
+├── app/                        # FastAPI Backend Application
+│   ├── core/                   # System Core Configuration
+│   │   ├── config.py           # Pydantic Settings (FastAPI & OpenAI)
+│   │   └── database.py         # SQLAlchemy & SQLite Engine Pool
+│   ├── models/                 # Database Schema Declarations
+│   │   └── models.py           # User, Conversation, & Message Models
+│   ├── services/               # Core Business Logic Services
+│   │   ├── chat_service.py     # SQLite Chat History & Streaming Engine
+│   │   ├── graph_service.py    # LangGraph State Workflow (Research Mode)
+│   │   ├── knowledge_service.py# PDF Extraction, Chunking & FAISS Vector RAG
+│   │   └── token_service.py    # Tiktoken Count & HSL Cost Calculations
+│   └── main.py                 # FastAPI Router & Endpoint Definitions
+├── frontend/                   # React + Vite UI Dashboard
+│   ├── src/                    # Source Code
+│   │   ├── App.jsx             # Core Dashboard and Interface Components
+│   │   └── index.css           # Styling Architecture
+│   └── package.json            # Node Dependencies & Commands
+├── requirements.txt            # Python Dependencies
+├── run.py                      # Dev Server Startup Script
+└── chatdb.sqlite               # Local Auto-Generated Database
+```
+
+---
+
+## ⚙️ Setup & Installation
+
+### Prerequisites
+*   **Python 3.10+**
+*   **Node.js 18+**
+*   **OpenAI API Key**
+
+---
+
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/Sibghat-629/Goal_based_Chatbot.git
+cd Goal_based_Chatbot
+```
+
+### Step 2: Configure Backend & Environment
+1. Create a Python Virtual Environment:
    ```bash
-   git clone https://github.com/vinodvpillai/persistent-ai-chatbot-with-postgresql.git
-   cd persistent-ai-chatbot-with-postgresql
+   python -m venv .venv
+   # Windows Activation
+   .venv\Scripts\activate
+   # macOS/Linux Activation
+   source .venv/bin/activate
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Create a `.env` file in the root directory:
+   ```env
+   # --- App Settings ---
+   APP_NAME=NexusAI
+   DEBUG=True
+   SECRET_KEY=nexusai-secret-key-change-in-production
+
+   # --- OpenAI Settings ---
+   OPENAI_API_KEY=your_openai_api_key_here
+   OPENAI_MODEL=gpt-4o
+
+   # --- SQLite Database Settings ---
+   SQLITE_DB_PATH=chatdb.sqlite
+
+   # --- LangSmith Observability (Optional) ---
+   LANGCHAIN_TRACING_V2=true
+   LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
+   LANGCHAIN_API_KEY=your_langsmith_api_key
+   LANGCHAIN_PROJECT=NexusAI-Enterprise
+
+   # --- Cost Tracking (USD per 1M tokens) ---
+   INPUT_COST_1M=2.50
+   OUTPUT_COST_1M=10.00
    ```
 
-2. **Install the required Python packages**:
+### Step 3: Run the Backend
+Launch the FastAPI development server:
+```bash
+python run.py
+```
+> [!TIP]
+> The backend automatically initializes your SQLite database (`chatdb.sqlite`) and runs on [http://localhost:8000](http://localhost:8000). You can inspect interactive API documentation at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+---
+
+### Step 4: Configure & Run Frontend Dashboard
+1. Navigate to the frontend directory:
    ```bash
-   pip install langchain langchain-google-genai gradio pydantic python-dotenv psycopg2-binary
+   cd frontend
    ```
-
-3. **Set up the PostgreSQL database**:
-   - Create a database named `chatdb`.
-   - Run the following SQL commands to create the `chat_history` table:
-     ```sql
-     CREATE DATABASE chatdb;
-     
-     \c chatdb  -- Connect to the chatdb database
-
-     CREATE TABLE chat_history (
-         id serial4 NOT NULL, 
-         user_id VARCHAR(255),
-         conversation_id VARCHAR(255),
-         message_type VARCHAR(50),
-         content TEXT,
-         CONSTRAINT ai_chat_history_pkey PRIMARY KEY (id)
-     );
-     CREATE INDEX chat_history_user_id ON public.chat_history USING btree (user_id, conversation_id);
-     ```
-
-4. **Set up your environment variables**:
-   - Create a `.env` file in the root directory and add:
-     ```plaintext
-     GOOGLE_API_KEY=<your_google_api_key>
-     GOOGLE_MODEL=<your_google_model>
-
-     POSTGRES_HOST=<your_database_host>
-     POSTGRES_PORT=<your_database_port>
-     POSTGRES_DB=<your_database_name>
-     POSTGRES_USER=<your_database_username>
-     POSTGRES_PASSWORD=<your_database_password>
-     ```
-
-## Usage
-
-### Running the Chatbot
-
-1. **Run the script**:
+2. Install npm dependencies:
    ```bash
-   python main.py
+   npm install
    ```
+3. Start the Vite React development server:
+   ```bash
+   npm run dev
+   ```
+4. Open your browser and navigate to the local server port provided by Vite (usually [http://localhost:5173](http://localhost:5173)).
 
-2. **Access the Gradio interface**:
-   - The terminal will provide a local URL. Open this link in your browser to start interacting with the chatbot.
+---
 
-### Example Conversation
+## 📡 API Endpoints Reference
 
-- **User**: "Hi, I would like to know about AI."
-- **AI**: "Artificial Intelligence (AI) refers to the simulation of human intelligence in machines..."
-- **User**: "Can you remember my name?"
-- **AI**: "Yes, your name is Vinod."
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Root health-check / app status. |
+| `POST`| `/users` | Login, get, or register a username. |
+| `GET` | `/conversations/{username}` | Fetch all conversational logs associated with a user. |
+| `POST`| `/conversations` | Establish a new conversation thread with custom prompts. |
+| `POST`| `/chat` | **Streaming Endpoint**—Processes agent responses and LangGraph thoughts. |
+| `GET` | `/history/{conversation_id}` | Retrieve message list for a specific conversation session. |
+| `POST`| `/upload-knowledge` | Uploads a PDF to FAISS vector store. |
+| `GET` | `/stats/{username}` | Get total cumulative tokens processed and USD cost incurred. |
 
-## Code Overview
+---
 
-### Main Components
+## 🔍 LangGraph Workflow Detail
+When **Research Mode** is active, standard chats switch to a highly structured multi-node state graph to improve factual verification:
 
-1. **Environment Setup**:
-   - Loads API keys and model configuration from `.env` for secure handling.
+```mermaid
+graph TD
+    A[User Request] --> B(retrieve: RAG Vector Store)
+    B --> C(generate: Initial Draft)
+    C --> D{should_verify: Research Mode?}
+    D -- Yes --> E(verify: Critique & Fact-Check)
+    E --> F(refine: Polish & Correct)
+    F --> G[Streaming Response output]
+    D -- No --> G
+```
 
-2. **Database Integration**:
-   - Uses `psycopg2` to connect to PostgreSQL and manage persistent chat history.
+1.  **Retrieve Node**: Semantic similarity search of local vector stores for PDF-uploaded contextual details.
+2.  **Generate Node**: Builds a comprehensive draft answer blending system prompts, dynamic memory, and retrieved vector blocks.
+3.  **Verify Node**: Uses a zero-temperature verifier LLM to critique findings, detect potential contradictions, and list corrections.
+4.  **Refine Node**: Merges original context, draft output, and factual critique to assemble the final response.
 
-3. **Memory Management**:
-   - A custom `PostgresChatHistory` class loads, adds, and clears messages from the database.
+---
 
-4. **Gradio Interface**:
-   - Provides an intuitive web interface for user interaction, displaying chat history as a conversation with labels `[username]` and `[AI]`.
+## 🤝 Contribution
+Contributions are welcome! Please feel free to open issues or submit pull requests.
 
-### Functionality Breakdown
-
-- **`PostgresChatHistory` Class**:
-  - Overrides the default in-memory storage with database-backed methods to add, fetch, and clear messages.
-- **`get_session_history` Function**:
-  - Retrieves or initializes chat history based on user and conversation IDs.
-- **Gradio UI**:
-  - Users input their `username` and `query`, and the chatbot responds with memory-driven replies.
-
-## Configuration
-
-Ensure that your PostgreSQL credentials (`user`, `password`, `host`, `port`) are securely set in your script or environment.
-
-## Dependencies
-
-- **LangChain**: Framework for integrating language models.
-- **Gradio**: Web-based UI for machine learning models.
-- **psycopg2-binary**: PostgreSQL database adapter for Python.
-- **Pydantic**: Data validation and settings management.
-- **python-dotenv**: Load environment variables from a `.env` file.
-
-## Troubleshooting
-
-- **Database Connection Errors**: Ensure PostgreSQL is running and credentials are correct.
-- **API Key Issues**: Verify your Google Generative AI API key and permissions.
-
-## Future Enhancements
-
-- Add multi-session management with unique conversation IDs.
-- Implement user authentication for better security.
-- Deploy the chatbot on cloud platforms for broader access.
-
-## License
-
-This project is licensed under the MIT License. See `LICENSE` for details.
-
-## Acknowledgments
-
-- [LangChain](https://github.com/hwchase17/langchain) for memory and model management.
-- [Gradio](https://gradio.app/) for the interactive user interface.
-- [Google Generative AI](https://cloud.google.com/generative-ai) for powering intelligent responses.
+## 📄 License
+This project is licensed under the MIT License - see the `LICENSE` file for details.
