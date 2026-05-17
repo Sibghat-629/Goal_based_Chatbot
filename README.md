@@ -1,4 +1,4 @@
-# Persistent AI Chatbot with Google Generative AI, LangChain, and PostgreSQL
+# Persistent AI Chatbot with Google Generative AI, LangChain, and redis
 
 This repository provides a memory-powered conversational AI chatbot built with **LangChain**, **Google Generative AI**, and **Gradio**, integrated with **PostgreSQL** for persistent storage of conversation history. This project demonstrates how to create a chatbot that remembers user interactions, enhancing user experience by maintaining context across multiple conversations.
 
